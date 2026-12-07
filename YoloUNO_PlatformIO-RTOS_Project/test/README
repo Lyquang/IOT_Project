@@ -1,11 +1,23 @@
+# Kiểm thử firmware — hiện chưa có test tự động
 
-This directory is intended for PlatformIO Test Runner and project tests.
+Thư mục này hiện chỉ chứa README. Có thư mục `test/` không chứng minh repo đã có unit test hoặc từng chạy `pio test` thành công.
 
-Unit Testing is a software testing method by which individual units of
-source code, sets of one or more MCU program modules together with associated
-control data, usage procedures, and operating procedures, are tested to
-determine whether they are fit for use. Unit testing finds problems early
-in the development cycle.
+## Những test nên xây trước
 
-More information about PlatformIO Unit Testing:
-- https://docs.platformio.org/en/latest/advanced/unit-testing/index.html
+| Loại | Đầu vào / tình huống | Kết quả cần kiểm |
+|---|---|---|
+| Unit: state policy | Lửa true, bất kể T/H | `FIRE_ALERT` ưu tiên |
+| Unit: ranh giới | T=33/40, H=30/40/80 và sát hai phía | Khớp toán tử `>`/`<` của policy đã thống nhất |
+| Unit: invalid data | NaN, mẫu cũ, chưa có sensor | Không đưa số khởi tạo vào điều khiển |
+| Unit: bơm | Đất 29 → 45 → 61%, manual rồi hết hạn | Bật → giữ bật → tắt; chuyển mode đúng |
+| Unit: thời gian | Timer quanh wraparound `millis()` | Timeout vẫn đúng |
+| Parser | JSON hỏng/thiếu field, bool sai kiểu, GPIO ngoài whitelist | Từ chối, không đổi output |
+| Integration | Web và MQTT điều khiển cùng thiết bị | Một trạng thái xác thực, ACK đúng |
+| Hardware | Rút sensor, mất Wi-Fi, restart khi đang manual | Trạng thái lỗi/khôi phục rõ ràng |
+| Storage | Ghi CSV cùng lúc download/clear, hết flash | Không hỏng schema, báo lỗi hữu ích |
+
+Tách logic thuần C++ khỏi Arduino trước để chạy unit test nhanh trên Linux. Mock clock/sensor/actuator cho tình huống không phụ thuộc hardware. Sau khi có test source và môi trường PlatformIO tương ứng mới dùng `pio test -e <môi-trường-test>`; repo hiện chưa có môi trường `native`.
+
+Mỗi bugfix nên có một test tái hiện hành vi lỗi và test xác nhận sau sửa. Với integration/hardware, ghi firmware hash, wiring, dependency version, đầu vào, thời gian quan sát và kết quả. Các bảng ở đây là kế hoạch kiểm thử, chưa phải báo cáo test đã pass.
+
+Xem [kế hoạch cải tiến](../../docs/PHAN_TICH_VA_CAI_TIEN.md) và [lộ trình thực hành](../../docs/LO_TRINH_HOC_C_CPP_LINUX.md).

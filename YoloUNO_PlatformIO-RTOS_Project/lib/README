@@ -1,46 +1,19 @@
+# Thư viện được lưu cùng project
 
-This directory is intended for project specific (private) libraries.
-PlatformIO will compile them to static libraries and link into executable file.
+Các thư mục con là mã thư viện local để PlatformIO biên dịch/liên kết. Không phải mọi thư viện có mặt đều được dùng trong luồng chạy hiện tại.
 
-The source code of each library should be placed in an own separate directory
-("lib/your_library_name/[here are source files]").
+| Thư viện | Chức năng / đường dùng |
+|---|---|
+| `DHT20` | Driver I2C DHT20; `begin()` local gọi `_wire->begin()` |
+| `LCD` | LiquidCrystal I2C cho module monitor cũ; không phải OLED SSD1306 active |
+| `PubSubClient` | MQTT nền; SDK ThingsBoard và implementation `coreiot.cpp` có liên quan |
+| `ThingsBoard` | MQTT wrapper, telemetry, RPC và shared attributes trong `task_core_iot.cpp` |
+| `ArduinoJson` | Parse/serialize JSON cấu hình và message |
+| `ArduinoHttpClient` | Thư viện HTTP/WebSocket client; không phải AsyncWebServer của dashboard |
+| `ElegantOTA-master` | Giao diện và cập nhật OTA; ứng dụng cấu hình chạy với AsyncWebServer |
 
-For example, see a structure of the following two libraries `Foo` and `Bar`:
+Các thư viện khác khai báo trong `platformio.ini` gồm TensorFlowLite ESP32, NeoPixel, GFX/SSD1306, AsyncWebServer; bản DHT11 còn khai báo DHT/Unified Sensor. PlatformIO tải dependency ngoài vào `.pio/` khi build.
 
-|--lib
-|  |
-|  |--Bar
-|  |  |--docs
-|  |  |--examples
-|  |  |--src
-|  |     |- Bar.c
-|  |     |- Bar.h
-|  |  |- library.json (optional, custom build options, etc) https://docs.platformio.org/page/librarymanager/config.html
-|  |
-|  |--Foo
-|  |  |- Foo.c
-|  |  |- Foo.h
-|  |
-|  |- README --> THIS FILE
-|
-|- platformio.ini
-|--src
-   |- main.c
+README, license và examples bên trong thư viện được giữ nguyên. Muốn nâng cấp dependency: kiểm tra version/API đang dùng, ghim version/commit, build cả firmware và filesystem, thử lại đường sensor/RPC/OTA. Đừng sửa thư viện chỉ để bỏ qua một lỗi compile mà chưa xác định nguồn tương thích.
 
-and a contents of `src/main.c`:
-```
-#include <Foo.h>
-#include <Bar.h>
-
-int main (void)
-{
-  ...
-}
-
-```
-
-PlatformIO Library Dependency Finder will find automatically dependent
-libraries scanning project source files.
-
-More information about PlatformIO Library Dependency Finder
-- https://docs.platformio.org/page/librarymanager/ldf.html
+Repo trộn dependency local và registry/Git. Khi gặp trùng thư viện, kiểm dependency graph/log build thực tế thay vì đoán từ tên. Cần ghi lại platform, framework, compiler và thư viện đã dùng cho một build thành công. [README firmware](../README.md) mô tả quy trình chạy và giới hạn xác minh hiện tại.
